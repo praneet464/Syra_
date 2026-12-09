@@ -1,0 +1,300 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-heading: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* Spacing Scale (4/8px base) mapped into Tailwind */
+  --spacing-1: 0.25rem; /* 4px */
+  --spacing-2: 0.5rem; /* 8px */
+  --spacing-3: 0.75rem; /* 12px */
+  --spacing-4: 1rem; /* 16px */
+  --spacing-5: 1.25rem; /* 20px */
+  --spacing-6: 1.5rem; /* 24px */
+  --spacing-8: 2rem; /* 32px */
+  --spacing-10: 2.5rem; /* 40px */
+  --spacing-12: 3rem; /* 48px */
+  --spacing-16: 4rem; /* 64px */
+  --spacing-20: 5rem; /* 80px */
+  --spacing-24: 6rem; /* 96px */
+
+  /* Radius Tokens mapped into Tailwind */
+  --radius-xs: var(--radius-xs);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius-2xl: var(--radius-2xl);
+  --radius-full: var(--radius-full);
+
+  /* Shadow Tokens mapped into Tailwind */
+  --shadow-card: var(--shadow-card);
+  --shadow-card-hover: var(--shadow-card-hover);
+  --shadow-subtle: var(--shadow-subtle);
+  --shadow-elevated: var(--shadow-elevated);
+
+  /* Color Tokens mapped into Tailwind */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-rail: var(--rail);
+  --color-rail-foreground: var(--rail-foreground);
+  --color-rail-active: var(--rail-active);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+  /* Spacing Scale (4/8px base) */
+  --space-1: 0.25rem; /* 4px */
+  --space-2: 0.5rem; /* 8px */
+  --space-3: 0.75rem; /* 12px */
+  --space-4: 1rem; /* 16px */
+  --space-5: 1.25rem; /* 20px */
+  --space-6: 1.5rem; /* 24px */
+  --space-8: 2rem; /* 32px */
+  --space-10: 2.5rem; /* 40px */
+  --space-12: 3rem; /* 48px */
+  --space-16: 4rem; /* 64px */
+  --space-20: 5rem; /* 80px */
+  --space-24: 6rem; /* 96px */
+
+  /* Radius Tokens */
+  --radius: 0.875rem;
+  --radius-xs: 0.375rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.125rem;
+  --radius-2xl: 1.5rem;
+  --radius-full: 9999px;
+
+  /* Theme Palette Tokens — Multi-Tone Soft Pastel Light SaaS (Sky + Mint + Warm Apricot) */
+  --background: #f6f4ef;
+  --foreground: #1e293b;
+  --card: #ffffff;
+  --card-foreground: #1e293b;
+  --popover: #ffffff;
+  --popover-foreground: #1e293b;
+
+  /* Primary (Rich Indigo-Sky): #3B5BDB, Hover: #2F4BC4 */
+  --primary: #3b5bdb;
+  --primary-hover: #2f4bc4;
+  --primary-foreground: #ffffff;
+
+  /* Accent (Warm Peach/Terracotta): #EA580C */
+  --accent: #ea580c;
+  --accent-hover: #c2410c;
+  --accent-foreground: #ffffff;
+
+  /* Secondary & Muted */
+  --secondary: #eef3fb;
+  --secondary-foreground: #1e293b;
+  --muted: #f1efe9;
+  --muted-foreground: #64748b;
+
+  /* Status Tokens */
+  --success: #0d9488;
+  --warning: #d97706;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+
+  /* Borders & Inputs */
+  --border: #dfe5f0;
+  --input: #dfe5f0;
+  --ring: #3b5bdb;
+
+  /* Sidebar & Navigation Rail — Soft Tinted Light Surface */
+  --rail: #eef4ff;
+  --rail-foreground: #475569;
+  --rail-active: #dbeafe;
+  --sidebar: #f2f6ff;
+  --sidebar-foreground: #1e293b;
+  --sidebar-primary: #3b5bdb;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e0f2fe;
+  --sidebar-accent-foreground: #1e293b;
+  --sidebar-border: #dce5f5;
+  --sidebar-ring: #3b5bdb;
+
+  /* Charts */
+  --chart-1: #3b5bdb;
+  --chart-2: #0d9488;
+  --chart-3: #ea580c;
+  --chart-4: #7c3aed;
+  --chart-5: #dc2626;
+
+  /* Shadows */
+  --shadow-subtle: 0 1px 2px 0 rgb(30 41 59 / 0.04);
+  --shadow-card: 0 2px 6px 0 rgb(59 91 219 / 0.05), 0 4px 14px 0 rgb(30 41 59 / 0.04);
+  --shadow-card-hover: 0 10px 24px -4px rgb(59 91 219 / 0.1), 0 2px 8px -1px rgb(30 41 59 / 0.04);
+  --shadow-elevated: 0 18px 32px -8px rgb(59 91 219 / 0.12);
+
+  /* Banner & Highlight Gradients */
+  --gradient-banner: linear-gradient(135deg, #e0ecff 0%, #ecfdf5 52%, #ffedd5 100%);
+}
+
+.dark {
+  --background: #042f2e;
+  --foreground: #f8fafc;
+  --card: #0a3d3a;
+  --card-foreground: #f8fafc;
+  --popover: #0a3d3a;
+  --popover-foreground: #f8fafc;
+  --primary: #0f766e;
+  --primary-hover: #14b8a6;
+  --primary-foreground: #ffffff;
+  --secondary: #134e4a;
+  --secondary-foreground: #f8fafc;
+  --muted: #134e4a;
+  --muted-foreground: #94a3b8;
+  --accent: #f97316;
+  --accent-hover: #ea580c;
+  --accent-foreground: #ffffff;
+  --border: #134e4a;
+  --input: #134e4a;
+  --ring: #0f766e;
+  --success: #16a34a;
+  --warning: #f59e0b;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --rail: #021b1a;
+  --rail-foreground: #99f6e4;
+  --rail-active: #0f766e;
+  --sidebar: #021b1a;
+  --sidebar-foreground: #f8fafc;
+  --sidebar-primary: #0f766e;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #134e4a;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #134e4a;
+  --sidebar-ring: #0f766e;
+  --shadow-subtle: 0 1px 2px 0 rgb(0 0 0 / 0.25);
+  --shadow-card: 0 2px 8px 0 rgb(0 0 0 / 0.28);
+  --shadow-card-hover: 0 12px 28px 0 rgb(0 0 0 / 0.38);
+  --shadow-elevated: 0 24px 36px 0 rgb(0 0 0 / 0.45);
+  --gradient-banner: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  * {
+    border-color: var(--color-border);
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.02em;
+    color: var(--color-foreground);
+  }
+
+  /* Clear typography scale */
+  .text-h1 {
+    font-size: clamp(2.125rem, 5vw, 3.5rem);
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+  }
+
+  .text-h2 {
+    font-size: clamp(1.625rem, 3.5vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+
+  .text-h3 {
+    font-size: clamp(1.15rem, 2vw, 1.35rem);
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+  }
+
+  .text-body {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  .text-body-sm {
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  .text-caption {
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+}
+
+/* Utilities for cards and gradients */
+@utility card-surface {
+  background-color: var(--color-card);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-card);
+}
+
+@utility banner-gradient {
+  background-image: var(--gradient-banner);
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    transform: none !important;
+  }
+}
