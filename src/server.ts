@@ -50,7 +50,7 @@ export default {
     try {
       const url = new URL(request.url);
       if (url.pathname.startsWith("/api/")) {
-        const { handleFetchApiRequest } = await import("./server/auth-api");
+        const { handleFetchApiRequest } = await import("./server/auth-api.js");
         const apiResponse = await handleFetchApiRequest(request);
         if (apiResponse) {
           return apiResponse;

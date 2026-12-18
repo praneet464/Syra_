@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import nodemailer, { type Transporter } from "nodemailer";
-import { handleFetchApiRequest } from "../server/auth-api";
-import sendEmailHandler from "../../api/send-email";
-import forgotPasswordHandler from "../../api/auth/forgot-password";
-import requestStaffApprovalHandler from "../../api/auth/request-staff-approval";
+import { handleFetchApiRequest } from "../server/auth-api.js";
+import sendEmailHandler from "../../api/send-email.js";
+import forgotPasswordHandler from "../../api/auth/forgot-password.js";
+import requestStaffApprovalHandler from "../../api/auth/request-staff-approval.js";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { EventEmitter } from "node:events";
 
@@ -305,5 +305,63 @@ describe("Vercel / API Email & Auth Handlers", () => {
     const authText = await authErrRes?.text();
     expect(authText).toContain("SMTP_AUTH_FAILED");
     expect(authText).not.toContain("wrong-secret-password-never-leak");
+  });
+
+  it("exposes safe non-secret diagnostics on GET /api/health/email", async () => {
+    const res = await handleFetchApiRequest(
+      new Request("https://syra-app.vercel.app/api/health/email", {
+        headers: {
+          "x-forwarded-proto": "https",
+          "x-forwarded-host": "syra-app.vercel.app",
+        },
+      }),
+    );
+    expect(res?.status).toBe(200);
+    const json = (await res?.json()) as {
+      ok: boolean;
+      smtpConfigured: boolean;
+      hasSmtpPass: boolean;
+      resolvedAppUrl: string;
+    };
+    expect(json.ok).toBe(true);
+    expect(json.smtpConfigured).toBe(true);
+    expect(json.hasSmtpPass).toBe(true);
+    expect(json.resolvedAppUrl).toBe("https://syra-app.vercel.app");
+    expect(JSON.stringify(json)).not.toContain("test-app-password-secret");
+  });
+
+  it("strips wrapping quotes from MAIL_FROM and normalizes spaced 16-char Gmail App Passwords", async () => {
+    process.env["SMTP_PASS"] = '"abcd efgh ijkl mnop"';
+    process.env["MAIL_FROM"] = '"SYRA SOLUTIONS <syrasolutionstn@gmail.com>"';
+    sendMailMock.mockResolvedValueOnce({ messageId: "<msg-norm@gmail.com>" });
+
+    const createTransportSpy = vi.spyOn(nodemailer, "createTransport");
+    const pair = createMockNodePair({
+      method: "POST",
+      url: "/api/send-email",
+      body: {
+        to: "staff@example.com",
+        subject: "Normalized SMTP",
+        text: "Code: 654321",
+      },
+    });
+    await sendEmailHandler(pair.req, pair.res);
+
+    expect(pair.res.getStatus()).toBe(200);
+    expect(createTransportSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        host: "smtp.gmail.com",
+        port: 587,
+        secure: false,
+        requireTLS: true,
+        auth: {
+          user: "syrasolutionstn@gmail.com",
+          pass: "abcdefghijklmnop",
+        },
+      }),
+    );
+    expect(sendMailMock.mock.calls[0]?.[0]).toMatchObject({
+      from: "SYRA SOLUTIONS <syrasolutionstn@gmail.com>",
+    });
   });
 });

@@ -36,15 +36,46 @@ export interface SendSmtpEmailResult {
 let cachedTransporter: Transporter | null = null;
 let cachedConfigKey = "";
 
+function normalizeEnvValue(raw: string | undefined): string {
+  const trimmed = (raw || "").trim();
+  if (
+    trimmed.length >= 2 &&
+    ((trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+      (trimmed.startsWith("'") && trimmed.endsWith("'")))
+  ) {
+    return trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
+
+function normalizeSmtpPassword(host: string, raw: string | undefined): string {
+  const normalized = normalizeEnvValue(raw);
+  if (!normalized) return "";
+  // Gmail App Passwords are displayed in 4-character groups ("xxxx xxxx xxxx xxxx");
+  // normalize spaces when authenticating with smtp.gmail.com so Vercel copy-paste works reliably.
+  if (host.toLowerCase() === "smtp.gmail.com") {
+    const compact = normalized.replace(/\s+/g, "");
+    if (/^[a-zA-Z]{16}$/.test(compact)) {
+      return compact;
+    }
+  }
+  return normalized;
+}
+
+function extractEmailAddress(value: string): string {
+  const match = value.match(/<([^>]+)>/);
+  return (match?.[1] || value).trim().toLowerCase();
+}
+
 export function getSmtpConfigStatus(): SmtpConfigStatus {
-  const host = (process.env["SMTP_HOST"] || "").trim();
-  const portRaw = (process.env["SMTP_PORT"] || "587").trim();
+  const host = normalizeEnvValue(process.env["SMTP_HOST"]);
+  const portRaw = normalizeEnvValue(process.env["SMTP_PORT"]) || "587";
   const parsedPort = Number(portRaw || 587);
   const port = Number.isFinite(parsedPort) && parsedPort > 0 ? parsedPort : 587;
-  const user = (process.env["SMTP_USER"] || "").trim();
-  const pass = process.env["SMTP_PASS"] || "";
-  const mailFromEnv = (process.env["MAIL_FROM"] || "").trim();
-  const adminEmailEnv = (process.env["ADMIN_EMAIL"] || "").trim();
+  const user = normalizeEnvValue(process.env["SMTP_USER"]);
+  const pass = normalizeSmtpPassword(host, process.env["SMTP_PASS"]);
+  const mailFromEnv = normalizeEnvValue(process.env["MAIL_FROM"]);
+  const adminEmailEnv = normalizeEnvValue(process.env["ADMIN_EMAIL"]);
 
   const missingVars: string[] = [];
   if (!host) missingVars.push("SMTP_HOST");
@@ -65,12 +96,18 @@ export function getSmtpConfigStatus(): SmtpConfigStatus {
   };
 }
 
+export function doesMailFromMatchSmtpUser(): boolean {
+  const status = getSmtpConfigStatus();
+  if (!status.from || !status.user) return false;
+  return extractEmailAddress(status.from) === status.user.toLowerCase();
+}
+
 export function getOrCreateSmtpTransporter(): {
   transporter: Transporter | null;
   status: SmtpConfigStatus;
 } {
   const status = getSmtpConfigStatus();
-  const pass = process.env["SMTP_PASS"] || "";
+  const pass = normalizeSmtpPassword(status.host, process.env["SMTP_PASS"]);
 
   if (!status.configured) {
     return { transporter: null, status };

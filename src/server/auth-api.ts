@@ -3,7 +3,7 @@ import fs from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import os from "node:os";
 import path from "node:path";
-import { getSmtpConfigStatus, sendSmtpEmail } from "./email";
+import { doesMailFromMatchSmtpUser, getSmtpConfigStatus, sendSmtpEmail } from "./email.js";
 
 export interface StoredServerAccount {
   email: string;
@@ -1109,12 +1109,35 @@ function handleAppUrl(req: ApiHttpRequest): ApiHttpResponse {
   return jsonResponse(200, { appUrl, localUrl });
 }
 
+function handleEmailHealth(req: ApiHttpRequest): ApiHttpResponse {
+  if (req.method !== "GET") {
+    return methodNotAllowed(["GET"]);
+  }
+  const status = getSmtpConfigStatus();
+  const { appUrl } = resolveBaseUrls(req.headers);
+  return jsonResponse(status.configured ? 200 : 500, {
+    ok: status.configured,
+    smtpConfigured: status.configured,
+    missingVars: status.missingVars,
+    smtpHost: status.host || null,
+    smtpPort: status.port,
+    hasSmtpUser: Boolean(status.user),
+    hasSmtpPass: Boolean(process.env["SMTP_PASS"]),
+    hasMailFrom: Boolean((process.env["MAIL_FROM"] || "").trim()),
+    mailFromMatchesSmtpUser: doesMailFromMatchSmtpUser(),
+    hasAdminEmail: Boolean((process.env["ADMIN_EMAIL"] || "").trim()),
+    resolvedAppUrl: appUrl,
+  });
+}
+
 export async function dispatchApiRequest(req: ApiHttpRequest): Promise<ApiHttpResponse | null> {
   const pathname = req.pathname.replace(/\/+$/, "") || "/";
 
   switch (pathname) {
     case "/api/send-email":
       return handleSendEmail(req);
+    case "/api/health/email":
+      return handleEmailHealth(req);
     case "/api/auth/forgot-password":
       return handleForgotPassword(req);
     case "/api/auth/request-staff-approval":

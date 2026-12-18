@@ -484,8 +484,9 @@ function AuthPage() {
       });
 
       if (!emailResult.success) {
-        setSignInError("Could not send email, try again");
-        toast.error("Could not send email, try again");
+        const errMsg = emailResult.error || "Could not send email, try again";
+        setSignInError(errMsg);
+        toast.error("Could not send email, try again", { description: errMsg });
         return;
       }
 
@@ -582,8 +583,9 @@ function AuthPage() {
       });
 
       if (!emailResult.success) {
-        setSignUpError("Could not send email, try again");
-        toast.error("Could not send email, try again");
+        const errMsg = emailResult.error || "Could not send email, try again";
+        setSignUpError(errMsg);
+        toast.error("Could not send email, try again", { description: errMsg });
         return;
       }
 
@@ -797,7 +799,9 @@ function AuthPage() {
         });
 
         if (!emailResult.success) {
-          toast.error("Could not send email, try again");
+          toast.error("Could not send email, try again", {
+            description: emailResult.error || undefined,
+          });
           return;
         }
 
@@ -838,7 +842,9 @@ function AuthPage() {
         });
 
         if (!emailResult.success) {
-          toast.error("Could not send email, try again");
+          toast.error("Could not send email, try again", {
+            description: emailResult.error || undefined,
+          });
           return;
         }
 
@@ -926,7 +932,9 @@ function AuthPage() {
         });
 
         if (!emailResult.success) {
-          toast.error("Could not send email, try again");
+          toast.error("Could not send email, try again", {
+            description: emailResult.error || undefined,
+          });
           return;
         }
       } else {
@@ -938,7 +946,10 @@ function AuthPage() {
             body: JSON.stringify({ email: trimmed }),
           });
           if (!fallbackRes.ok) {
-            toast.error("Could not send email, try again");
+            const errData = await fallbackRes.json().catch(() => ({}));
+            toast.error("Could not send email, try again", {
+              description: errData?.error || `HTTP error ${fallbackRes.status}`,
+            });
             return;
           }
         } catch {}

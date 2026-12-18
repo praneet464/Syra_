@@ -1,5 +1,5 @@
 import type { ServerResponse } from "node:http";
-import { handleNodeApiRequest, type NodeApiRequest } from "../../src/server/auth-api";
+import { handleNodeApiRequest, type NodeApiRequest } from "../../src/server/auth-api.js";
 
 export async function invokeVercelApiHandler(
   req: NodeApiRequest,

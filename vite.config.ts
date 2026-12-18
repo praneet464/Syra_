@@ -1,8 +1,8 @@
 import dotenv from "dotenv";
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { loadEnv } from "vite";
-import { handleNodeApiRequest, type NodeApiRequest } from "./src/server/auth-api";
-import { verifySmtpConnection } from "./src/server/email";
+import { handleNodeApiRequest, type NodeApiRequest } from "./src/server/auth-api.js";
+import { verifySmtpConnection } from "./src/server/email.js";
 
 export default (configEnv: any) => {
   dotenv.config({ override: true });
@@ -26,11 +26,8 @@ export default (configEnv: any) => {
     }
   }
 
-  const appUrl = (env["APP_URL"] || process.env["APP_URL"] || "http://localhost:8080").replace(
-    /\/$/,
-    "",
-  );
   const adminEmail = (
+    env["VITE_ADMIN_EMAIL"] ||
     env["ADMIN_EMAIL"] ||
     process.env["ADMIN_EMAIL"] ||
     env["SMTP_USER"] ||
@@ -39,7 +36,8 @@ export default (configEnv: any) => {
   )
     .trim()
     .toLowerCase();
-  const adminPassword = env["ADMIN_PASSWORD"] || process.env["ADMIN_PASSWORD"] || "Admin@123";
+  const adminPassword =
+    env["VITE_ADMIN_PASSWORD"] || env["ADMIN_PASSWORD"] || process.env["ADMIN_PASSWORD"] || "Admin@123";
 
   return defineConfig({
     tanstackStart: {
@@ -47,9 +45,8 @@ export default (configEnv: any) => {
     },
     vite: {
       define: {
-        "process.env.ADMIN_EMAIL": JSON.stringify(adminEmail),
-        "process.env.ADMIN_PASSWORD": JSON.stringify(adminPassword),
-        "process.env.APP_URL": JSON.stringify(appUrl),
+        "import.meta.env.VITE_ADMIN_EMAIL": JSON.stringify(adminEmail),
+        "import.meta.env.VITE_ADMIN_PASSWORD": JSON.stringify(adminPassword),
       },
       plugins: [
         {
